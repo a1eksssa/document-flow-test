@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <title>Тест по документообороту</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>Тест по документообороту</title>
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #15803d;
+      --radius: 16px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .page { width: min(900px, calc(100% - 32px)); margin: 42px auto 64px; }
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      color: #fff; border-radius: 22px; padding: 32px;
+      box-shadow: 0 12px 30px rgba(37,99,235,.16); margin-bottom: 22px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+    h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 9px 0 10px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.88); max-width: 650px; }
+    .progress-card, .section-card, .question-card, .finish-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: 0 4px 14px rgba(15,23,42,.035);
+    }
+    .progress-card { padding: 18px 22px; margin-bottom: 22px; }
+    .progress-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+    .progress-top strong { color: var(--blue); }
+    .progress-track { height: 8px; background: #e8edf5; border-radius: 99px; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; background: var(--blue); border-radius: inherit; transition: width .2s ease; }
+    .section-card { padding: 24px; margin-bottom: 18px; }
+    .section-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 19px; }
+    .section-number {
+      display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 10px;
+      background: var(--blue-soft); color: var(--blue); font-weight: 800;
+    }
+    .field-label { display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px; }
+    input[type="text"], input[type="email"], select {
+      width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 10px 13px; font: inherit; color: var(--text); background: #fff; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    .hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+    .question-card { padding: 22px; margin-bottom: 14px; }
+    .question-title { font-size: 16px; font-weight: 700; margin: 0 0 15px; }
+    .question-type { display: inline-block; font-size: 11px; font-weight: 700; color: #1d4ed8; background: #eff6ff; padding: 4px 8px; border-radius: 6px; margin-bottom: 9px; }
+    .options { display: grid; gap: 9px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px;
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .option:hover { background: #f8fbff; border-color: #bfdbfe; }
+    .option input { margin: 4px 0 0; accent-color: var(--blue); flex: 0 0 auto; width: 16px; height: 16px; }
+    .option span { font-size: 14px; }
+    .match-list { display: grid; gap: 12px; }
+    .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 1.25fr); gap: 14px; align-items: center; }
+    .match-name { font-size: 14px; font-weight: 600; }
+    .match-options { margin-top: 16px; padding: 14px; border-radius: 10px; background: #f8fafc; color: #475569; font-size: 13px; }
+    .match-options strong { color: #334155; }
+    .finish-card { padding: 24px; margin-top: 22px; }
+    .finish-card h2 { font-size: 20px; margin: 0 0 6px; }
+    .finish-card > p { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+    .finish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    button {
+      border: 0; border-radius: 10px; background: var(--blue); color: #fff; padding: 13px 20px;
+      min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s;
+    }
+    button:hover { background: var(--blue-dark); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .65; cursor: wait; }
+    .secondary { background: #eaf1ff; color: #1d4ed8; }
+    .secondary:hover { background: #dbeafe; }
+    .status { font-size: 14px; color: var(--muted); }
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--success); }
+    .error-text { color: var(--danger); font-size: 13px; margin-top: 6px; display: none; }
+    .invalid { border-color: var(--danger) !important; }
+    .footer-note { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 22px; }
+    @media (max-width: 640px) {
+      .page { width: min(100% - 20px, 900px); margin: 16px auto 36px; }
+      .hero { padding: 24px 20px; border-radius: 17px; }
+      .section-card, .finish-card { padding: 19px 16px; }
+      .question-card { padding: 18px 15px; }
+      .match-row, .finish-grid { grid-template-columns: 1fr; gap: 7px; }
+      .match-row { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+      .match-row:last-child { border-bottom: 0; padding-bottom: 0; }
+      .actions button { width: 100%; }
+      .status { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">Проверочная работа · 11 вопросов</div>
+      <h1>Тест по документообороту</h1>
+      <p>Внимательно прочитайте задания и выберите ответы. В конце укажите фамилию и имя, затем нажмите кнопку завершения теста.</p>
+    </header>
+
+    <div class="progress-card" aria-live="polite">
+      <div class="progress-top"><span>Заполнено вопросов</span><strong id="progressText">0 из 11</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <form id="testForm" novalidate>
+      <section class="section-card">
+        <h2 class="section-heading"><span class="section-number">1</span>Данные студента</h2>
+        <label class="field-label" for="studentName">Фамилия и имя</label>
+        <input id="studentName" name="studentName" type="text" placeholder="Например, Иванов Иван" autocomplete="name" required>
+        <div class="error-text" id="nameError">Укажите фамилию и имя.</div>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading"><span class="section-number">2</span>Один правильный ответ</h2>
+        <div id="singleQuestions"></div>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading"><span class="section-number">3</span>Несколько правильных ответов</h2>
+        <p class="hint" style="margin:-8px 0 16px">В заданиях 6–8 отметьте все подходящие варианты.</p>
+        <div id="multiQuestions"></div>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading"><span class="section-number">4</span>Установление соответствия</h2>
+        <p class="hint" style="margin:-8px 0 16px">Для каждого пункта выберите соответствующий вариант из списка.</p>
+        <div id="matchQuestions"></div>
+      </section>
+
+      <section class="finish-card">
+        <h2>Завершение теста</h2>
+        <p>Проверьте ответы и нажмите кнопку. Результаты будут отправлены преподавателю.</p>
+        <div class="actions">
+          <button type="submit" id="submitBtn">Завершить тест</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </section>
+    </form>
+    <div class="footer-note">Тест по документообороту · Результаты формируются на устройстве пользователя</div>
+  </main>
+
+  <!-- EmailJS SDK. Для режима скачивания подключение сервиса не требуется. -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+  <script>
+    // Настройки EmailJS. Получатель задаётся в самом EmailJS Template.
+    const EMAILJS_CONFIG = {
+      enabled: true,
+      publicKey: "LvZHcr9f9_rmdiM31",
+      serviceId: "service_qz78zkq",
+      templateId: "template_n2o3rxb"
+    };
+
+    const singleQuestions = [
+      {
+        id: 1, title: "Что такое документооборот?",
+        options: [
+          "А) Процесс создания только текстовых документов.",
+          "Б) Движение документов в организации с момента создания или получения до завершения исполнения или отправки.",
+          "В) Хранение документов в архиве.",
+          "Г) Удаление ненужных документов."
+        ], correct: [1]
+      },
+      {
+        id: 2, title: "Что относится к входящим документам?",
+        options: [
+          "А) Письмо, поступившее от гражданина.",
+          "Б) Ответ организации гражданину.",
+          "В) Приказ директора.",
+          "Г) Служебная записка сотрудника."
+        ], correct: [0]
+      },
+      {
+        id: 3, title: "Как называется документ, который организация направляет в ответ на обращение гражданина?",
+        options: [
+          "А) Входящее письмо.",
+          "Б) Служебная записка.",
+          "В) Исходящее письмо.",
+          "Г) Приказ."
+        ], correct: [2]
+      },
+      {
+        id: 4, title: "Для чего необходима регистрация входящего документа?",
+        options: [
+          "А) Для удаления документа.",
+          "Б) Для присвоения регистрационного номера и фиксации поступления.",
+          "В) Для изменения содержания документа.",
+          "Г) Для передачи документа в архив без рассмотрения."
+        ], correct: [1]
+      },
+      {
+        id: 5, title: "Кто обычно назначает исполнителя по поступившему обращению?",
+        options: [
+          "А) Заявитель.",
+          "Б) Руководитель организации.",
+          "В) Любой сотрудник.",
+          "Г) Архивариус."
+        ], correct: [1]
+      }
+    ];
+
+    const multiQuestions = [
+      {
+        id: 6, title: "Какие реквизиты должны присутствовать в обращении гражданина?",
+        options: [
+          "А) Ф. И. О. заявителя.",
+          "Б) Адрес для направления ответа.",
+          "В) Содержание обращения.",
+          "Г) Дата составления.",
+          "Д) Подпись заявителя (для бумажного обращения).",
+          "Е) Любимый цвет заявителя."
+        ], correct: [0, 1, 2, 4]
+      },
+      {
+        id: 7, title: "Какие действия относятся к обработке входящего обращения?",
+        options: [
+          "А) Регистрация документа.",
+          "Б) Рассмотрение руководителем.",
+          "В) Назначение исполнителя.",
+          "Г) Исполнение поручения.",
+          "Д) Подготовка ответа.",
+          "Е) Удаление первоначального обращения."
+        ], correct: [0, 1, 2, 3, 4]
+      },
+      {
+        id: 8, title: "Что относится к реквизитам исходящего письма?",
+        options: [
+          "А) Исходящий регистрационный номер.",
+          "Б) Дата документа.",
+          "В) Адресат.",
+          "Г) Содержание ответа.",
+          "Д) Подпись руководителя.",
+          "Е) Номер группы студента."
+        ], correct: [0, 1, 2, 3, 4]
+      }
+    ];
+
+    const matchQuestions = [
+      {
+        id: 9, title: "Соотнесите участника документооборота с его обязанностями.",
+        rows: ["1. Секретарь", "2. Руководитель", "3. Исполнитель"],
+        options: [
+          "А) Рассматривает обращение и назначает исполнителя.",
+          "Б) Выполняет поручение и готовит информацию.",
+          "В) Регистрирует документы и организует их отправку."
+        ],
+        correct: [2, 0, 1]
+      },
+      {
+        id: 10, title: "Соотнесите вид документа с его назначением.",
+        rows: ["1. Входящее обращение", "2. Исходящее письмо", "3. Журнал регистрации"],
+        options: [
+          "А) Ответ организации заявителю.",
+          "Б) Документ, поступивший от гражданина.",
+          "В) Учёт поступающих и отправляемых документов."
+        ],
+        correct: [1, 0, 2]
+      },
+      {
+        id: 11, title: "Соотнесите этап обработки документа с его содержанием.",
+        rows: ["1. Регистрация", "2. Рассмотрение", "3. Исполнение", "4. Подготовка ответа"],
+        options: [
+          "А) Выполнение поручения.",
+          "Б) Присвоение номера документу.",
+          "В) Определение дальнейших действий и исполнителя.",
+          "Г) Составление официального ответа заявителю."
+        ],
+        correct: [1, 2, 0, 3]
+      }
+    ];
+
+    const LETTERS = ["А", "Б", "В", "Г", "Д", "Е"];
+    const $ = (selector) => document.querySelector(selector);
+
+    function renderChoiceQuestions(containerId, questions, type) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = questions.map(q => `
+        <article class="question-card" data-question="${q.id}">
+          <span class="question-type">${type === "radio" ? "ОДИН ВАРИАНТ" : "НЕСКОЛЬКО ВАРИАНТОВ"}</span>
+          <h3 class="question-title">${q.id}. ${q.title}</h3>
+          <div class="options">
+            ${q.options.map((option, index) => `
+              <label class="option">
+                <input type="${type}" name="q${q.id}" value="${index}">
+                <span>${option}</span>
+              </label>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderMatchQuestions() {
+      $("#matchQuestions").innerHTML = matchQuestions.map(q => `
+        <article class="question-card" data-question="${q.id}">
+          <span class="question-type">СООТВЕТСТВИЕ</span>
+          <h3 class="question-title">${q.id}. ${q.title}</h3>
+          <div class="match-list">
+            ${q.rows.map((row, index) => `
+              <div class="match-row">
+                <label class="match-name" for="q${q.id}_${index}">${row}</label>
+                <select id="q${q.id}_${index}" name="q${q.id}" aria-label="${row}">
+                  <option value="">Выберите соответствие</option>
+                  ${q.options.map((option, optionIndex) => `<option value="${optionIndex}">${option}</option>`).join("")}
+                </select>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    renderChoiceQuestions("singleQuestions", singleQuestions, "radio");
+    renderChoiceQuestions("multiQuestions", multiQuestions, "checkbox");
+    renderMatchQuestions();
+
+    function getAnsweredCount() {
+      let count = 0;
+      for (const q of singleQuestions) {
+        if (document.querySelector(`input[name="q${q.id}"]:checked`)) count++;
+      }
+      for (const q of multiQuestions) {
+        if (document.querySelectorAll(`input[name="q${q.id}"]:checked`).length) count++;
+      }
+      for (const q of matchQuestions) {
+        const selects = [...document.querySelectorAll(`select[name="q${q.id}"]`)];
+        if (selects.every(select => select.value !== "")) count++;
+      }
+      return count;
+    }
+
+    function updateProgress() {
+      const count = getAnsweredCount();
+      $("#progressText").textContent = `${count} из 11`;
+      $("#progressFill").style.width = `${count / 11 * 100}%`;
+    }
+    $("#testForm").addEventListener("change", updateProgress);
+    $("#testForm").addEventListener("input", updateProgress);
+
+    function getSelectedIndexes(questionId, type) {
+      return [...document.querySelectorAll(`input[name="q${questionId}"]:checked`)]
+        .map(input => Number(input.value));
+    }
+
+    function getAnswers() {
+      const answers = [];
+      for (const q of singleQuestions) {
+        const selected = getSelectedIndexes(q.id, "radio");
+        answers.push({ ...q, kind: "single", selected });
+      }
+      for (const q of multiQuestions) {
+        const selected = getSelectedIndexes(q.id, "checkbox");
+        answers.push({ ...q, kind: "multi", selected });
+      }
+      for (const q of matchQuestions) {
+        const selected = [...document.querySelectorAll(`select[name="q${q.id}"]`)]
+          .map(select => select.value === "" ? null : Number(select.value));
+        answers.push({ ...q, kind: "match", selected });
+      }
+      return answers;
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const left = [...a].sort((x, y) => x - y);
+      const right = [...b].sort((x, y) => x - y);
+      return left.every((value, index) => value === right[index]);
+    }
+
+    function calculateScore(answers) {
+      let earned = 0;
+      let max = 0;
+      const details = [];
+      for (const answer of answers) {
+        let questionMax = answer.kind === "match" ? answer.correct.length * 3 :
+                          answer.kind === "multi" ? 2 : 1;
+        let questionEarned = 0;
+        if (answer.kind === "single") {
+          questionEarned = arraysEqual(answer.selected, answer.correct) ? 1 : 0;
+        } else if (answer.kind === "multi") {
+          // 2 балла за полностью правильный набор; частичные баллы не начисляются.
+          questionEarned = arraysEqual(answer.selected, answer.correct) ? 2 : 0;
+        } else {
+          // По 3 балла за каждый правильно установленный пункт соответствия.
+          questionEarned = answer.selected.reduce((sum, value, index) =>
+            sum + (value === answer.correct[index] ? 3 : 0), 0);
+        }
+        earned += questionEarned;
+        max += questionMax;
+        details.push({ id: answer.id, earned: questionEarned, max: questionMax });
+      }
+      return { earned, max, details };
+    }
+
+    function selectedText(answer) {
+      if (answer.kind === "match") {
+        return answer.rows.map((row, index) => {
+          const value = answer.selected[index];
+          return `${row} → ${value === null ? "Не выбрано" : answer.options[value]}`;
+        }).join("\n");
+      }
+      if (!answer.selected.length) return "Не выбрано";
+      return answer.selected.map(index => answer.options[index]).join("\n");
+    }
+
+    function correctText(answer) {
+      if (answer.kind === "match") {
+        return answer.rows.map((row, index) => `${row} → ${answer.options[answer.correct[index]]}`).join("\n");
+      }
+      return answer.correct.map(index => answer.options[index]).join("\n");
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function buildReport() {
+      const name = $("#studentName").value.trim();
+      const answers = getAnswers();
+
+      // Передаём только выбранные варианты, без текста вопросов,
+      // правильных ответов и результатов оценивания.
+      const answerLines = answers.map(answer => {
+        if (answer.kind === "match") {
+          return `${answer.id} — ${answer.selected.map((value, index) =>
+            `${index + 1}-${value === null ? "—" : LETTERS[value]}`
+          ).join(", ")}`;
+        }
+
+        const selected = answer.selected.length
+          ? answer.selected.map(index => LETTERS[index]).join(", ")
+          : "Не выбрано";
+        return `${answer.id} — ${selected}`;
+      });
+
+      return {
+        name,
+        answersText: answerLines.join("\n")
+      };
+    }
+
+    function downloadWord(report) {
+      const blob = new Blob(["\ufeff", report.wordHtml], {
+        type: "application/msword;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = report.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 50) || "student";
+      link.href = url;
+      link.download = `Результаты_теста_${safeName}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function validateStudentData() {
+      const name = $("#studentName");
+      const validName = Boolean(name.value.trim());
+      name.classList.toggle("invalid", !validName);
+      $("#nameError").style.display = validName ? "none" : "block";
+
+      if (!validName) {
+        setStatus("Введите фамилию и имя.", "error");
+        name.focus();
+        name.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+
+      // Вопросы с одним вариантом ответа: обязательно выбрать один.
+      for (const q of singleQuestions) {
+        if (!document.querySelector(`input[name="q${q.id}"]:checked`)) {
+          return showUnansweredQuestion(q.id);
+        }
+      }
+
+      // Вопросы с несколькими вариантами: обязательно выбрать хотя бы один.
+      for (const q of multiQuestions) {
+        if (!document.querySelector(`input[name="q${q.id}"]:checked`)) {
+          return showUnansweredQuestion(q.id);
+        }
+      }
+
+      // В заданиях на соответствие должны быть заполнены все выпадающие списки.
+      for (const q of matchQuestions) {
+        const selects = [...document.querySelectorAll(`select[name="q${q.id}"]`)];
+        if (selects.length === 0 || selects.some(select => select.value === "")) {
+          return showUnansweredQuestion(q.id);
+        }
+      }
+
+      setStatus("");
+      return true;
+    }
+
+    function showUnansweredQuestion(questionId) {
+      setStatus(`Заполните вопрос №${questionId} и все его пункты.`, "error");
+      const questionElement = document.querySelector(`[data-question="${questionId}"]`)
+        || document.querySelector(`#singleQuestions, #multiQuestions, #matchQuestions`);
+      questionElement?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+
+    function setStatus(message, type = "") {
+      const status = $("#status");
+      status.textContent = message;
+      status.className = `status ${type}`;
+    }
+
+    async function sendWithEmailJS(report) {
+      if (!EMAILJS_CONFIG.enabled) {
+        throw new Error("Отправка EmailJS отключена в настройках сайта.");
+      }
+      if (!window.emailjs) {
+        throw new Error("Не удалось загрузить EmailJS. Проверьте подключение к интернету.");
+      }
+
+      await emailjs.send(
+        EMAILJS_CONFIG.serviceId,
+        EMAILJS_CONFIG.templateId,
+        {
+          student_name: report.name,
+          answers: report.answersText
+        },
+        { publicKey: EMAILJS_CONFIG.publicKey }
+      );
+    }
+
+    async function handleSubmit(event) {
+      if (event) event.preventDefault();
+      if (!validateStudentData()) return;
+
+      const report = buildReport();
+      const button = $("#submitBtn");
+      button.disabled = true;
+
+      try {
+        setStatus("Отправка ответов...");
+        await sendWithEmailJS(report);
+        setStatus("Тест успешно завершён. Ответы отправлены!", "success");
+      } catch (error) {
+        console.error(error);
+        setStatus(error.message || "Не удалось отправить ответы. Попробуйте ещё раз.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    $("#testForm").addEventListener("submit", handleSubmit);
+  </script>
+</body>
+</html>
